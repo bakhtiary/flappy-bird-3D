@@ -1,0 +1,165 @@
+########################
+# Unity generated files
+########################
+
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+[Uu]serSettings/
+[Aa]ssets/AssetStoreTools*
+
+# Unity cache
+[Ss]ys[Tt]em/
+[Ss]ys[Tt]em~/
+[Uu]nityPackageManager/
+UnityPackageManager/
+Profiles/
+
+########################
+# OS generated files
+########################
+
+# Windows
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.DS_Store?
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+########################
+# IDE / Editors
+########################
+
+# Visual Studio / Rider / VSCode
+.vs/
+.vscode/
+.idea/
+*.sln
+*.csproj
+*.pidb
+*.user
+*.userprefs
+*.booproj
+*.unityproj
+*.suo
+*.tmp
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Rider / Resharper settings
+*.DotSettings
+*.DotSettings.user
+
+########################
+# Unity specific
+########################
+
+# Crash logs
+sysinfo.txt
+
+# Built game
+*.apk
+*.aab
+*.app
+*.exe
+*.ipa
+*.xcodeproj
+*.xcworkspace
+*.xcuserstate
+*.xcuserdatad/
+*.xcsettings/
+*.dSYM/
+build.log
+
+# Unity auto generated meta
+# (مهم: خود فایل‌های .meta کنار Assets لازم هست، اینا فقط متای کش هستن)
+[Ll]ibrary/**/*
+[Tt]emp/**/*
+[Oo]bj/**/*
+[Bb]uild/**/*
+[Bb]uilds/**/*
+
+########################
+# TextMesh Pro
+########################
+
+[Tt]extMesh Pro/Fonts/*
+[Tt]extMesh Pro/Resources/Font Assets/*
+[Tt]extMesh Pro/Resources/Sprite Assets/*
+
+########################
+# Addressables
+########################
+
+[Aa]ssets/AddressableAssetsData/*/*.bin*
+[Aa]ssets/AddressableAssetsData/*/*.build*
+[Aa]ssets/AddressableAssetsData/*/catalog_*.json
+[Aa]ssets/StreamingAssets/aa/*
+# اگر کاتالوگ رو میخوای تو ریپو باشه، این ۳ تا رو کامنت کن بالا
+
+########################
+# Collaborate / Plastic
+########################
+
+# Unity Collaborate
+.collab/
+
+# Plastic SCM
+.plastic/
+. plastic.workspace
+
+########################
+# Logs / Profiling
+########################
+
+*.log
+*.stackdump
+*.memgraph
+*.utmp
+*.pid
+*.nps
+*.nvprof
+*.diagsession
+
+########################
+# Misc
+########################
+
+# Unity Analytics / Ads cache
+[Aa]ssets/StreamingAssets/unityanalytics/*
+[Aa]ssets/StreamingAssets/unityads/*
+
+# Packages lock (اگر تیم‌تون نمیخواد لاک فایل تو گیت باشه، اینو فعال بذار)
+# اگر میخوای نسخه پکیج‌ها ثابت بمونه، این خط رو حذف کن.
+Packages/packages-lock.json
+
+# JetBrains spellchecker
+*.dotCover
+.idea/
+
+# Unity cache server artifacts
+UnityCache/
+
+########################
+# Git / merge tools
+########################
+
+*.orig
+*.rej
+*.bak
+*.tmp
+*.temp

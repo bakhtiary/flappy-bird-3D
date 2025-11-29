@@ -1,165 +1,193 @@
-########################
-# Unity generated files
-########################
-
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-[Mm]emoryCaptures/
-[Uu]serSettings/
-[Aa]ssets/AssetStoreTools*
-
-# Unity cache
-[Ss]ys[Tt]em/
-[Ss]ys[Tt]em~/
-[Uu]nityPackageManager/
-UnityPackageManager/
-Profiles/
-
-########################
-# OS generated files
-########################
-
-# Windows
-Thumbs.db
-ehthumbs.db
-[Dd]esktop.ini
-$RECYCLE.BIN/
+############################
+# OS SPECIFIC
+############################
 
 # macOS
 .DS_Store
 .DS_Store?
 .AppleDouble
 .LSOverride
-Icon?
 ._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 
-########################
-# IDE / Editors
-########################
+# Windows
+Desktop.ini
+$RECYCLE.BIN/
 
-# Visual Studio / Rider / VSCode
-.vs/
-.vscode/
-.idea/
-*.sln
-*.csproj
+############################
+# UNITY GENERATED
+############################
+
+# Never commit the Library cache
+[Ll]ibrary/
+
+# Unity’s local-only settings
+[Pp]roject[Ss]ettings/AudioManager.asset
+[Pp]roject[Ss]ettings/ClusterInputManager.asset
+[Pp]roject[Ss]ettings/DynamicsManager.asset
+[Pp]roject[Ss]ettings/EditorBuildSettings.asset
+[Pp]roject[Ss]ettings/EditorSettings.asset
+[Pp]roject[Ss]ettings/GraphicsSettings.asset
+[Pp]roject[Ss]ettings/InputManager.asset
+[Pp]roject[Ss]ettings/NavMeshAreas.asset
+[Pp]roject[Ss]ettings/Physics2DSettings.asset
+[Pp]roject[Ss]ettings/PhysicsSettings.asset
+[Pp]roject[Ss]ettings/QualitySettings.asset
+[Pp]roject[Ss]ettings/TagManager.asset
+[Pp]roject[Ss]ettings/TimeManager.asset
+# این‌ها رو معمولا می‌خوای نگه داری، پس کامنتشون کردم
+#![Pp]roject[Ss]ettings/
+
+# Local cache
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+
+# Unity cache / profiling
+*.pidb.meta
 *.pidb
-*.user
-*.userprefs
 *.booproj
-*.unityproj
-*.suo
-*.tmp
 *.svd
 *.pdb
 *.mdb
 *.opendb
 *.VC.db
 
-# Rider / Resharper settings
-*.DotSettings
-*.DotSettings.user
-
-########################
-# Unity specific
-########################
-
-# Crash logs
+# Unity crash logs
 sysinfo.txt
 
-# Built game
+############################
+# ASSET META / USER DATA
+############################
+
+# این‌ها رو نگه دار چون برای رفرنس‌ها لازم‌اند
+#![Aa]ssets/**/*.meta
+
+# Auto-generated meta for packages, cache, etc.
+UserSettings/
+StreamingAssets/aa.meta
+
+############################
+# RIDER / VS / IDE
+############################
+
+# Rider
+.idea/
+*.sln.iml
+
+# Visual Studio
+.vs/
+*.sln
+*.csproj
+*.csproj.user
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.userosscache
+*.sln.docstates
+
+# Other IDEs
+*.tmproj
+*.cmake
+
+############################
+# BUILD OUTPUTS
+############################
+
+# Standalone builds
+*.exe
+*.exe.meta
+*.dll
+*.dll.meta
+*.app
+*.app.meta
 *.apk
 *.aab
-*.app
-*.exe
-*.ipa
 *.xcodeproj
 *.xcworkspace
-*.xcuserstate
-*.xcuserdatad/
-*.xcsettings/
-*.dSYM/
-build.log
+*.ipa
 
-# Unity auto generated meta
-# (مهم: خود فایل‌های .meta کنار Assets لازم هست، اینا فقط متای کش هستن)
-[Ll]ibrary/**/*
-[Tt]emp/**/*
-[Oo]bj/**/*
-[Bb]uild/**/*
-[Bb]uilds/**/*
+# WebGL
+[Bb]uild/[Ww]eb[Gg][Ll]/
+[Bb]uild/[Ww]eb[Gg][Ll]/**
 
-########################
-# TextMesh Pro
-########################
+############################
+# TEXTURE / BAKES / GI
+############################
 
-[Tt]extMesh Pro/Fonts/*
-[Tt]extMesh Pro/Resources/Font Assets/*
-[Tt]extMesh Pro/Resources/Sprite Assets/*
+# Lightmap bakes
+[Ll]ibrary/Lightmap*
+[Ll]ibrary/GI/
+[Ll]ibrary/Bee/
+[Ll]ibrary/ShaderCache/
+[Ll]ibrary/PlayerDataCache/
 
-########################
-# Addressables
-########################
+# Auto-generated maps
+*.unityPackage
 
-[Aa]ssets/AddressableAssetsData/*/*.bin*
-[Aa]ssets/AddressableAssetsData/*/*.build*
-[Aa]ssets/AddressableAssetsData/*/catalog_*.json
-[Aa]ssets/StreamingAssets/aa/*
-# اگر کاتالوگ رو میخوای تو ریپو باشه، این ۳ تا رو کامنت کن بالا
+############################
+# LOGS / CRASH / TEMP
+############################
 
-########################
-# Collaborate / Plastic
-########################
+*.log
+*.stacktrace
+*.tmp
+*.temp
+*.bak
+*.old
 
-# Unity Collaborate
+############################
+# UNITY COLLABORATE / PLASTIC SCM
+############################
+
+# Old Collaborate
 .collab/
 
 # Plastic SCM
-.plastic/
-. plastic.workspace
+.PlasticSCM/
+plastic.workspace
 
-########################
-# Logs / Profiling
-########################
+############################
+# ADDRESSABLES / LOCAL CACHES
+############################
 
-*.log
-*.stackdump
-*.memgraph
-*.utmp
-*.pid
-*.nps
-*.nvprof
-*.diagsession
+# Addressables build cache
+[Aa]ssets/**/AddressableAssetsData/**
+[Aa]ssets/**/AddressableAssetsData.meta
+[Ll]ibrary/com.unity.addressables/
 
-########################
-# Misc
-########################
+############################
+# XR / PLATFORM SPECIFIC
+############################
 
-# Unity Analytics / Ads cache
-[Aa]ssets/StreamingAssets/unityanalytics/*
-[Aa]ssets/StreamingAssets/unityads/*
+# Android / Gradle
+.gradle/
+**/gradle-wrapper.jar
+*.keystore
+*.jks
 
-# Packages lock (اگر تیم‌تون نمیخواد لاک فایل تو گیت باشه، اینو فعال بذار)
-# اگر میخوای نسخه پکیج‌ها ثابت بمونه، این خط رو حذف کن.
-Packages/packages-lock.json
+# iOS
+Pods/
+xcuserdata/
+DerivedData/
+*.xcuserstate
 
-# JetBrains spellchecker
-*.dotCover
-.idea/
+############################
+# OTHER
+############################
 
-# Unity cache server artifacts
-UnityCache/
+# VS Code
+.vscode/
 
-########################
-# Git / merge tools
-########################
+# JetBrains Rider plugin caches
+*.DotSettings.user
 
-*.orig
-*.rej
-*.bak
-*.tmp
-*.temp
+# Unity crash handler
+UnityPlayer.log

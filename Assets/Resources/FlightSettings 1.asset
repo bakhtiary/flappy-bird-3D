@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de93c74a24ed99b489c9455f3a72cbe8, type: 3}
+  m_Name: FlightSettings 1
+  m_EditorClassIdentifier: 
+  liftMultiplier: 50
+  minLiftVelocity: 0.1
+  maxLiftVelocity: 5
+  liftAngleThreshold: 45
+  thrustMultiplier: 30
+  minThrustAngle: 15
+  maxThrustAngle: 90
+  palmDeadZone: 5
+  hoverForce: 9.8
+  enableHover: 1
+  stabilityVelocityThreshold: 0.15
+  rollSensitivity: 2
+  heightDifferenceDeadZone: 0.05
+  rotationSmoothing: 0.1
+  linearDrag: 0.5
+  angularDrag: 2
+  gravityScale: 0.3

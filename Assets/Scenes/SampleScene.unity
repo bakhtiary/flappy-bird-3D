@@ -1473,16 +1473,70 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bodyRb: {fileID: 184187637}
   bodyFrame: {fileID: 184187636}
+  viewFrame: {fileID: 752417579}
   leftHand: {fileID: 1268688182}
   rightHand: {fileID: 1295141238}
-  liftAccelPerDownSpeed: 25
-  lateralRatio: 0.35
-  minDownSpeed: 0.35
-  maxTotalAccel: 30
-  velocitySmoothing: 18
-  airDragAccel: 0.6
-  maxUpSpeed: 8
-  maxStrafeSpeed: 5
+  settings: {fileID: 11400000, guid: 7f1fb12904011594a82217d43132c6a3, type: 2}
+  leftGrabInput:
+    m_InputSourceMode: 2
+    m_InputActionPerformed:
+      m_Name: Left Hand/Grab
+      m_Type: 1
+      m_ExpectedControlType: 
+      m_Id: b4957529-d3b8-4a01-a3f6-6f7530990240
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_InputActionValue:
+      m_Name: Left Hand/Grab Value
+      m_Type: 0
+      m_ExpectedControlType: Axis
+      m_Id: a914893d-cd1e-422a-bdaa-3b8289fc30a9
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_InputActionReferencePerformed: {fileID: -3742484312079769484, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_InputActionReferenceValue: {fileID: -3742484312079769484, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_ObjectReferenceObject: {fileID: 0}
+    m_ManualPerformed: 0
+    m_ManualValue: 0
+    m_ManualQueuePerformed: 0
+    m_ManualQueueWasPerformedThisFrame: 0
+    m_ManualQueueWasCompletedThisFrame: 0
+    m_ManualQueueValue: 0
+    m_ManualQueueTargetFrame: 0
+  rightGrabInput:
+    m_InputSourceMode: 2
+    m_InputActionPerformed:
+      m_Name: Right Hand/Grab
+      m_Type: 1
+      m_ExpectedControlType: 
+      m_Id: 93ee6b2e-e789-42e2-b231-04a2f882bd2f
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_InputActionValue:
+      m_Name: Right Hand/Grab Value
+      m_Type: 0
+      m_ExpectedControlType: Axis
+      m_Id: 9bbde2f7-2e1e-4ee5-ab0e-c0801e8ec642
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+    m_InputActionReferencePerformed: {fileID: 15759602096507913, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_InputActionReferenceValue: {fileID: 15759602096507913, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    m_ObjectReferenceObject: {fileID: 0}
+    m_ManualPerformed: 0
+    m_ManualValue: 0
+    m_ManualQueuePerformed: 0
+    m_ManualQueueWasPerformedThisFrame: 0
+    m_ManualQueueWasCompletedThisFrame: 0
+    m_ManualQueueValue: 0
+    m_ManualQueueTargetFrame: 0
 --- !u!1 &192135050
 GameObject:
   m_ObjectHideFlags: 0
@@ -6307,6 +6361,11 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 350, y: 250}
   m_Pivot: {x: 0.5, y: 1}
+--- !u!4 &752417579 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7917674758326848202, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 1373153106}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &756086973 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8134302614855669011, guid: c4a645c929982ea41a52b5037ee7d94d, type: 3}
@@ -11007,6 +11066,10 @@ PrefabInstance:
     - target: {fileID: 7260069061857253776, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_UseGravity
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7867393351944209716, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8806329115733545877, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_Name

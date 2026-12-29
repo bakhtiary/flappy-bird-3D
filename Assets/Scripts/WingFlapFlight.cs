@@ -88,21 +88,15 @@ public class WingFlapFlight : MonoBehaviour
         if (!bodyRb || !bodyFrame || !settings) return;
 
         float dt = Time.fixedDeltaTime;
-        bool flap = _flapPending;
+        bool hasHands = leftHand && rightHand;
+        bool bothGrabHeld = hasHands && leftGrabInput.ReadValue() > 0.5f && rightGrabInput.ReadValue() > 0.5f;
+        bool flap = !bothGrabHeld && _flapPending;
+        bool glide = !bothGrabHeld && _glide.IsPressed();
         _flapPending = false;
-        bool glide = _glide.IsPressed();
 
-        if (flap || glide)
-        {
-            _flapCooldownTimer = _tPoseTimer = 0f;
-            _virtualPitch = _virtualRoll = 0f;
-            // Start with a fresh velocity sample when returning to hand gestures.
-            _l = _r = default;
-        }
-        else if (leftHand && rightHand)
-        {
-            UpdateHandFlight(dt);
-        }
+        // Keep hand motion and orientation continuous even during button tests.
+        if (hasHands)
+            UpdateHandFlight(dt, bothGrabHeld);
 
         // A takes priority for one physics step, even while B is held.
         if (flap)
@@ -113,7 +107,10 @@ public class WingFlapFlight : MonoBehaviour
         }
         else if (glide && IsAboveGround())
         {
-            ApplyGlideVertical(dt, true);
+            // B bypasses the pose requirement. Ignore stale poses from a missing controller.
+            bool tracked = hasHands && IsTracked(UnityEngine.XR.XRNode.LeftHand)
+                && IsTracked(UnityEngine.XR.XRNode.RightHand);
+            ApplyGlideVertical(dt, tracked);
         }
 
         // Drag
@@ -124,16 +121,17 @@ public class WingFlapFlight : MonoBehaviour
         ClampVelocityLocal();
     }
 
-    private void UpdateHandFlight(float dt)
+    private static bool IsTracked(UnityEngine.XR.XRNode node)
+    {
+        var device = UnityEngine.XR.InputDevices.GetDeviceAtXRNode(node);
+        return device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out bool tracked) && tracked;
+    }
+
+    private void UpdateHandFlight(float dt, bool bothGrabHeld)
     {
         // Measure smoothed hand velocity in local space
         SampleHand(leftHand, ref _l, dt);
         SampleHand(rightHand, ref _r, dt);
-
-        // Check grab buttons (both hands must hold grab for flapping/gliding)
-        bool leftGrabHeld = leftGrabInput.ReadValue() > 0.5f;
-        bool rightGrabHeld = rightGrabInput.ReadValue() > 0.5f;
-        bool bothGrabHeld = leftGrabHeld && rightGrabHeld;
 
         // Check hand distance for flapping
         float handDistance = Vector3.Distance(leftHand.position, rightHand.position);
@@ -174,7 +172,7 @@ public class WingFlapFlight : MonoBehaviour
 
         // 2) Glide vertical model (active in glide, only when above ground)
         if (canGlide)
-            ApplyGlideVertical(dt, false);
+            ApplyGlideVertical(dt);
     }
 
     private float DownstrokeLift(in Vector3 localVel)
@@ -385,7 +383,7 @@ public class WingFlapFlight : MonoBehaviour
         return true;
     }
 
-    private void ApplyGlideVertical(float dt, bool buttonGlide)
+    private void ApplyGlideVertical(float dt, bool useHandPose = true)
     {
         Quaternion flatYaw = GetFlatViewRotation();
         Vector3 vLocal = Quaternion.Inverse(flatYaw) * bodyRb.linearVelocity;
@@ -404,7 +402,7 @@ public class WingFlapFlight : MonoBehaviour
         float speed01 = Mathf.InverseLerp(settings.glideMinForwardSpeed, settings.glideMaxForwardSpeed, forwardSpeed);
         speed01 = Mathf.Clamp01(speed01);
 
-        float pitchRad = _virtualPitch * Mathf.Deg2Rad;
+        float pitchRad = useHandPose ? _virtualPitch * Mathf.Deg2Rad : 0f;
         float pitchFactor = Mathf.Sin(pitchRad); // positive = up (climb), negative = down (dive)
 
         // Lift increases with forward speed and pitch up angle
@@ -417,7 +415,7 @@ public class WingFlapFlight : MonoBehaviour
         // Landing control: if hands are low, add extra sink speed for controlled landing
         float avgHandHeight = 0.5f * (_l.lastLocalPos.y + _r.lastLocalPos.y);
         float landingBoost = 0f;
-        if (!buttonGlide && avgHandHeight < settings.landingHandHeightThreshold)
+        if (useHandPose && avgHandHeight < settings.landingHandHeightThreshold)
         {
             // More negative = lower hands = more landing boost
             float landingFactor = Mathf.Clamp01((settings.landingHandHeightThreshold - avgHandHeight) / 0.3f);
@@ -438,7 +436,7 @@ public class WingFlapFlight : MonoBehaviour
         // Banked turn: roll causes lateral drift and yaw turn
         // Negative roll (right hand higher) = roll left = drift/turn left
         // Positive roll (left hand higher) = roll right = drift/turn right
-        float rollRad = _virtualRoll * Mathf.Deg2Rad;
+        float rollRad = useHandPose ? _virtualRoll * Mathf.Deg2Rad : 0f;
         
         // Lateral drift: roll angle creates sideways velocity
         float lateralDrift = -Mathf.Sin(rollRad) * settings.glideLateralDriftStrength * Mathf.Abs(_virtualRoll);

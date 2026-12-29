@@ -91,7 +91,6 @@ public class GameManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject);
         }
         else
         {
@@ -192,12 +191,9 @@ public class GameManager : MonoBehaviour
     [ContextMenu("Reset Game")]
     public void ResetGame()
     {
-        // Reload the current scene
-        // Set time scale to 1 before reloading so scene loads properly
+        // The reloaded scene creates a fresh GameManager and initializes the round in Start().
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        
-        // Note: The rest of the reset logic will happen in Start() after scene reloads
     }
 
     private void InitializeGame()

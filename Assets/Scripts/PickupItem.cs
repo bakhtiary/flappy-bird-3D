@@ -65,11 +65,11 @@ public class PickupItem : MonoBehaviour
 
         isCollected = true;
 
-        // Notify game manager about item collection and add score
+        // Award points first because collecting the last item ends the round.
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.OnItemCollected();
             GameManager.Instance.AddScore(points);
+            GameManager.Instance.OnItemCollected();
         }
         else
         {

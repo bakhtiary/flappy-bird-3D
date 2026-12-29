@@ -83,6 +83,24 @@ public class WingFlapFlight : MonoBehaviour
         bodyRb.constraints |= RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
     }
 
+    private GlideDynamics _glideDynamics;
+    private float _headPitch;
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!settings || (settings.groundLayerMask.value & (1 << collision.gameObject.layer)) == 0)
+            return;
+
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (collision.GetContact(i).normal.y > 0.7f)
+            {
+                _glideDynamics = default;
+                return;
+            }
+        }
+    }
+
     private void FixedUpdate()
     {
         if (!bodyRb || !bodyFrame || !settings) return;
@@ -95,8 +113,9 @@ public class WingFlapFlight : MonoBehaviour
         _flapPending = false;
 
         // Keep hand motion and orientation continuous even during button tests.
-        if (hasHands)
-            UpdateHandFlight(dt, bothGrabHeld);
+        bool handGlide = hasHands && UpdateHandFlight(dt, bothGrabHeld);
+        float pitch = viewFrame ? Mathf.Asin(Mathf.Clamp(viewFrame.forward.y, -1f, 1f)) * Mathf.Rad2Deg : 0f;
+        _headPitch = Mathf.Lerp(_headPitch, pitch, 1f - Mathf.Exp(-settings.pitchSmoothing * dt));
 
         // A takes priority for one physics step, even while B is held.
         if (flap)
@@ -105,12 +124,13 @@ public class WingFlapFlight : MonoBehaviour
             velocity.y = settings.maxUpSpeed;
             bodyRb.linearVelocity = velocity;
         }
-        else if (glide && IsAboveGround())
+        else if ((handGlide || glide) && IsAboveGround())
         {
             // B bypasses the pose requirement. Ignore stale poses from a missing controller.
-            bool tracked = hasHands && IsTracked(UnityEngine.XR.XRNode.LeftHand)
-                && IsTracked(UnityEngine.XR.XRNode.RightHand);
-            ApplyGlideVertical(dt, tracked);
+            bool tracked = handGlide || (hasHands && IsTracked(UnityEngine.XR.XRNode.LeftHand)
+                && IsTracked(UnityEngine.XR.XRNode.RightHand));
+            ApplyGlide(dt, tracked);
+            return;
         }
 
         // Drag
@@ -127,7 +147,7 @@ public class WingFlapFlight : MonoBehaviour
         return device.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out bool tracked) && tracked;
     }
 
-    private void UpdateHandFlight(float dt, bool bothGrabHeld)
+    private bool UpdateHandFlight(float dt, bool bothGrabHeld)
     {
         // Measure smoothed hand velocity in local space
         SampleHand(leftHand, ref _l, dt);
@@ -157,12 +177,6 @@ public class WingFlapFlight : MonoBehaviour
         else
             _tPoseTimer = 0f;
 
-        // Check if player is high enough above ground to glide
-        bool isAboveGround = IsAboveGround();
-
-        // Glide requires both grab buttons held
-        bool canGlide = _tPoseTimer >= settings.tPoseRequiredTime && !inFlapMode && isAboveGround && bothGrabHeld;
-
         // Update virtual pitch/roll from hands
         UpdateVirtualOrientation(dt, _l.lastLocalPos, _r.lastLocalPos, inTPose);
 
@@ -170,9 +184,7 @@ public class WingFlapFlight : MonoBehaviour
         if (inFlapMode)
             ApplyFlapForces();
 
-        // 2) Glide vertical model (active in glide, only when above ground)
-        if (canGlide)
-            ApplyGlideVertical(dt);
+        return bothGrabHeld && !inFlapMode && _tPoseTimer >= settings.tPoseRequiredTime;
     }
 
     private float DownstrokeLift(in Vector3 localVel)
@@ -383,56 +395,17 @@ public class WingFlapFlight : MonoBehaviour
         return true;
     }
 
-    private void ApplyGlideVertical(float dt, bool useHandPose = true)
+    private void ApplyGlide(float dt, bool useHandPose)
     {
-        Quaternion flatYaw = GetFlatViewRotation();
-        Vector3 vLocal = Quaternion.Inverse(flatYaw) * bodyRb.linearVelocity;
+        float pitch = _headPitch + (useHandPose ? _virtualPitch : 0f);
+        pitch = Mathf.Clamp(pitch, -settings.glidePitchLimit, settings.glidePitchLimit);
+        float neutral = 1f / settings.glideRatio;
+        float slope = neutral - settings.glideSlopePerDegree * pitch;
+        float speed = _glideDynamics.Step(bodyRb.linearVelocity.magnitude, ref slope, neutral,
+            settings.launchSpeed, settings.stallSpeed, settings.maxGlideSpeed,
+            settings.diveEfficiency, -Physics.gravity.y, dt);
 
-        // Maintain forward speed (like a bird gliding forward)
-        float forwardSpeed = Mathf.Max(0f, vLocal.z);
-        float forwardError = settings.glideTargetForwardSpeed - forwardSpeed;
-        float forwardAccel = Mathf.Clamp(forwardError, -settings.glideForwardAccel, settings.glideForwardAccel) * dt;
-        vLocal.z += forwardAccel;
-        
-        // Ensure minimum forward speed to prevent stall
-        if (vLocal.z < settings.glideMinForwardSpeed)
-            vLocal.z = settings.glideMinForwardSpeed;
-
-        // Calculate lift based on forward speed and pitch angle
-        float speed01 = Mathf.InverseLerp(settings.glideMinForwardSpeed, settings.glideMaxForwardSpeed, forwardSpeed);
-        speed01 = Mathf.Clamp01(speed01);
-
-        float pitchRad = useHandPose ? _virtualPitch * Mathf.Deg2Rad : 0f;
-        float pitchFactor = Mathf.Sin(pitchRad); // positive = up (climb), negative = down (dive)
-
-        // Lift increases with forward speed and pitch up angle
-        // At max speed and max pitch up, you get maximum lift (climb)
-        // At pitch down, you get negative lift (dive faster)
-        float liftFromSpeed = speed01 * settings.glideLiftMultiplier;
-        float liftFromPitch = pitchFactor * settings.glideMaxExtraLift;
-        float totalLift = liftFromSpeed + liftFromPitch;
-
-        // Landing control: if hands are low, add extra sink speed for controlled landing
-        float avgHandHeight = 0.5f * (_l.lastLocalPos.y + _r.lastLocalPos.y);
-        float landingBoost = 0f;
-        if (useHandPose && avgHandHeight < settings.landingHandHeightThreshold)
-        {
-            // More negative = lower hands = more landing boost
-            float landingFactor = Mathf.Clamp01((settings.landingHandHeightThreshold - avgHandHeight) / 0.3f);
-            landingBoost = -landingFactor * settings.landingExtraSinkSpeed;
-        }
-
-        // Target vertical velocity: base sink + lift + landing boost
-        // Positive lift = climb (positive vy), negative lift = dive (negative vy)
-        float targetVy = -settings.glideBaseSinkSpeed + totalLift + landingBoost;
-        targetVy = Mathf.Clamp(targetVy, -settings.maxUpSpeed, settings.maxUpSpeed);
-
-        // Smoothly adjust vertical velocity toward target
-        float vyError = targetVy - vLocal.y;
-        float maxStep = settings.glideVerticalAdjustSpeed * dt;
-        float vyDelta = Mathf.Clamp(vyError, -maxStep, maxStep);
-        vLocal.y += vyDelta;
-
+        Vector3 vLocal = Quaternion.Inverse(GetFlatViewRotation()) * bodyRb.linearVelocity;
         // Banked turn: roll causes lateral drift and yaw turn
         // Negative roll (right hand higher) = roll left = drift/turn left
         // Positive roll (left hand higher) = roll right = drift/turn right
@@ -460,6 +433,46 @@ public class WingFlapFlight : MonoBehaviour
             vLocal.x += headTiltLateral * dt;
         }
 
-        bodyRb.linearVelocity = flatYaw * vLocal;
+        // Steering redistributes horizontal speed without adding energy.
+        float horizontal = speed / Mathf.Sqrt(1f + slope * slope);
+        float lateralLimit = Mathf.Min(settings.maxStrafeSpeed, horizontal);
+        vLocal.x = Mathf.Clamp(vLocal.x, -lateralLimit, lateralLimit);
+        vLocal.z = Mathf.Sqrt(Mathf.Max(0f, horizontal * horizontal - vLocal.x * vLocal.x));
+        vLocal.y = -slope * horizontal;
+        bodyRb.linearVelocity = GetFlatViewRotation() * vLocal;
+
+        // Gravity and glide losses are already integrated in Step.
+        if (bodyRb.useGravity)
+            bodyRb.AddForce(-Physics.gravity, ForceMode.Acceleration);
+    }
+}
+
+internal struct GlideDynamics
+{
+    private bool launched;
+    private bool stalled;
+    private float recovery;
+
+    public float Step(float speed, ref float slope, float neutral, float launchSpeed,
+        float stallSpeed, float maxSpeed, float efficiency, float gravity, float dt)
+    {
+        if (!launched)
+        {
+            speed = System.Math.Max(speed, launchSpeed);
+            launched = true;
+        }
+
+        // Hysteresis prevents rapid switching at the stall threshold.
+        if (speed < stallSpeed) stalled = true;
+        if (speed >= stallSpeed * 1.5f) stalled = false;
+        recovery = System.Math.Max(0f, System.Math.Min(1f, recovery + (stalled ? 4f : -4f) * dt));
+        slope += recovery * System.Math.Max(0f, neutral + 0.5f - slope);
+
+        // Unity advances by the new velocity. Solve v1² - v0² = 2 g (drop - distance / ratio)
+        // with distance = v1 dt / sqrt(1 + slope²). Only surplus drop is efficiency-scaled.
+        float excess = slope - neutral;
+        if (excess > 0f) excess *= efficiency;
+        float a = gravity * excess * dt / (float)System.Math.Sqrt(1f + slope * slope);
+        return System.Math.Min(maxSpeed, a + (float)System.Math.Sqrt(speed * speed + a * a));
     }
 }

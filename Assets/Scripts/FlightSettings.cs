@@ -62,18 +62,17 @@ public class FlightSettings : ScriptableObject
     [Tooltip("Layer mask for ground detection (leave empty to use raycast).")]
     public LayerMask groundLayerMask = -1;
 
-    [Header("Glide Model (like a bird/plane)")]
-    [Tooltip("Forward speed where glide lift is at full strength.")]
-    public float glideMaxForwardSpeed = 7.0f;
-
-    [Tooltip("Base sink speed (m/s downward) while gliding with 0 extra lift.")]
-    public float glideBaseSinkSpeed = 0.9f;
-
-    [Tooltip("Extra upward accel at max speed & max pitch.")]
-    public float glideMaxExtraLift = 6f;
-
-    [Tooltip("How fast vertical velocity moves toward glide target (m/s^2).")]
-    public float glideVerticalAdjustSpeed = 9f;
+    [Header("Glide Energy")]
+    [Tooltip("Horizontal metres per metre descended at neutral pitch.")]
+    [Min(1f)] public float glideRatio = 10f;
+    [Tooltip("Change in vertical slope per degree of combined hand and head pitch.")]
+    [Min(0f)] public float glideSlopePerDegree = 0.015f;
+    [Range(0f, 90f)] public float glidePitchLimit = 45f;
+    [Min(0.1f)] public float stallSpeed = 3f;
+    [Min(1f)] public float maxGlideSpeed = 35f;
+    [Tooltip("Minimum airspeed on the first glide after takeoff (m/s).")]
+    [Min(0f)] public float launchSpeed = 9f;
+    [Range(0f, 1f)] public float diveEfficiency = 1f;
 
     [Header("Wing Angle Control (Pitch from hand angle)")]
     [Tooltip("Max pitch angle in degrees (nose up/down).")]
@@ -88,32 +87,12 @@ public class FlightSettings : ScriptableObject
     [Tooltip("Smoothing for pitch from hand angle (higher = snappier).")]
     public float pitchSmoothing = 8f;
 
-    [Header("Glide Forward & Climb/Dive")]
-    [Tooltip("Target forward speed while gliding (m/s).")]
-    public float glideTargetForwardSpeed = 5.5f;
-
-    [Tooltip("How fast forward speed adjusts toward target (m/s^2).")]
-    public float glideForwardAccel = 12f;
-
-    [Tooltip("Minimum forward speed to maintain (prevents stall).")]
-    public float glideMinForwardSpeed = 2.0f;
-
-    [Tooltip("Lift multiplier based on forward speed and pitch angle.")]
-    public float glideLiftMultiplier = 1.5f;
-
     [Header("Glide Head Tilt Control")]
     [Tooltip("How much head roll (tilt left/right) affects lateral movement in glide.")]
     public float glideHeadTiltSensitivity = 0.15f;
 
     [Tooltip("Max head roll angle to consider for lateral movement (degrees).")]
     public float glideMaxHeadRollAngle = 45f;
-
-    [Header("Landing Control")]
-    [Tooltip("Extra downward speed when hands are low (for controlled landing).")]
-    public float landingExtraSinkSpeed = 2.0f;
-
-    [Tooltip("Hand height threshold for landing mode (negative = below body center).")]
-    public float landingHandHeightThreshold = -0.2f;
 
     [Header("Stroke Thrust (flap forward/back)")]
     [Tooltip("Forward acceleration per 1 m/s backward hand stroke.")]

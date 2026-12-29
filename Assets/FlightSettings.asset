@@ -25,11 +25,13 @@ MonoBehaviour:
   tPoseSideOffset: 0.25
   tPoseMaxHeightDiff: 0.15
   tPoseRequiredTime: 0.15
-  glideMinForwardSpeed: 1.5
-  glideMaxForwardSpeed: 7
-  glideBaseSinkSpeed: 0.9
-  glideMaxExtraLift: 6
-  glideVerticalAdjustSpeed: 9
+  glideRatio: 10
+  glideSlopePerDegree: 0.015
+  glidePitchLimit: 45
+  stallSpeed: 3
+  maxGlideSpeed: 35
+  launchSpeed: 9
+  diveEfficiency: 1
   maxPitchAngle: 25
   handHeightForMaxPitch: 0.25
   maxRollAngle: 35

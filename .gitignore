@@ -24,23 +24,6 @@ $RECYCLE.BIN/
 # Never commit the Library cache
 [Ll]ibrary/
 
-# Unity’s local-only settings
-[Pp]roject[Ss]ettings/AudioManager.asset
-[Pp]roject[Ss]ettings/ClusterInputManager.asset
-[Pp]roject[Ss]ettings/DynamicsManager.asset
-[Pp]roject[Ss]ettings/EditorBuildSettings.asset
-[Pp]roject[Ss]ettings/EditorSettings.asset
-[Pp]roject[Ss]ettings/GraphicsSettings.asset
-[Pp]roject[Ss]ettings/InputManager.asset
-[Pp]roject[Ss]ettings/NavMeshAreas.asset
-[Pp]roject[Ss]ettings/Physics2DSettings.asset
-[Pp]roject[Ss]ettings/PhysicsSettings.asset
-[Pp]roject[Ss]ettings/QualitySettings.asset
-[Pp]roject[Ss]ettings/TagManager.asset
-[Pp]roject[Ss]ettings/TimeManager.asset
-# این‌ها رو معمولا می‌خوای نگه داری، پس کامنتشون کردم
-#![Pp]roject[Ss]ettings/
-
 # Local cache
 [Tt]emp/
 [Oo]bj/
@@ -70,7 +53,9 @@ sysinfo.txt
 #![Aa]ssets/**/*.meta
 
 # Auto-generated meta for packages, cache, etc.
-UserSettings/
+/UserSettings/
+/Assets/CompositionLayers/UserSettings/CompositionLayersPreferences.asset
+/Assets/CompositionLayers/UserSettings/CompositionLayersPreferences.asset.meta
 StreamingAssets/aa.meta
 
 ############################
@@ -100,6 +85,10 @@ StreamingAssets/aa.meta
 ############################
 # BUILD OUTPUTS
 ############################
+
+/.utmp/
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
 
 # Standalone builds
 *.exe

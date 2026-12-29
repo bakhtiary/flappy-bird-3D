@@ -1069,11 +1069,11 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 1
-  cloudProjectId: 
+  cloudProjectId: eb9abdf0-512d-42ec-a787-105342a5b50c
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: 
-  organizationId: 
+  projectName: flappy-bird-3D
+  organizationId: amirishere
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

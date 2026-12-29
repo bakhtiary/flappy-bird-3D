@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 
 public class WingFlapFlight : MonoBehaviour
@@ -17,10 +18,10 @@ public class WingFlapFlight : MonoBehaviour
     [SerializeField] private FlightSettings settings;
 
     [Header("Input")]
-    [Tooltip("Left hand grab button input (required for flapping and gliding).")]
+    [Tooltip("Left hand grab button input (for two-handed flight).")]
     [SerializeField] private XRInputButtonReader leftGrabInput = new XRInputButtonReader("Left Hand/Grab");
     
-    [Tooltip("Right hand grab button input (required for flapping and gliding).")]
+    [Tooltip("Right hand grab button input (for two-handed flight).")]
     [SerializeField] private XRInputButtonReader rightGrabInput = new XRInputButtonReader("Right Hand/Grab");
 
     private HandState _l, _r;
@@ -30,6 +31,38 @@ public class WingFlapFlight : MonoBehaviour
     private float _tPoseTimer;
     private float _virtualPitch; // degrees
     private float _virtualRoll;  // degrees
+
+    private readonly InputAction _flap = new InputAction("Flap", InputActionType.Button, "<XRController>{RightHand}/primaryButton");
+    private readonly InputAction _glide = new InputAction("Glide", InputActionType.Button, "<XRController>{RightHand}/secondaryButton");
+    private bool _flapPending;
+
+    private void OnEnable()
+    {
+        _flap.performed += QueueFlap;
+        _flap.Enable();
+        _glide.Enable();
+    }
+
+    private void QueueFlap(InputAction.CallbackContext context)
+    {
+        // Preserve short taps between physics steps, but ignore presses in menus.
+        if (Time.timeScale > 0f)
+            _flapPending = true;
+    }
+
+    private void OnDisable()
+    {
+        _flap.performed -= QueueFlap;
+        _flap.Disable();
+        _glide.Disable();
+        _flapPending = false;
+    }
+
+    private void OnDestroy()
+    {
+        _flap.Dispose();
+        _glide.Dispose();
+    }
 
     private void Reset()
     {
@@ -52,11 +85,47 @@ public class WingFlapFlight : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // If any critical reference is missing, skip simulation
-        if (!bodyRb || !bodyFrame || !leftHand || !rightHand || !settings) return;
+        if (!bodyRb || !bodyFrame || !settings) return;
 
         float dt = Time.fixedDeltaTime;
+        bool flap = _flapPending;
+        _flapPending = false;
+        bool glide = _glide.IsPressed();
 
+        if (flap || glide)
+        {
+            _flapCooldownTimer = _tPoseTimer = 0f;
+            _virtualPitch = _virtualRoll = 0f;
+            // Start with a fresh velocity sample when returning to hand gestures.
+            _l = _r = default;
+        }
+        else if (leftHand && rightHand)
+        {
+            UpdateHandFlight(dt);
+        }
+
+        // A takes priority for one physics step, even while B is held.
+        if (flap)
+        {
+            Vector3 velocity = bodyRb.linearVelocity;
+            velocity.y = settings.maxUpSpeed;
+            bodyRb.linearVelocity = velocity;
+        }
+        else if (glide && IsAboveGround())
+        {
+            ApplyGlideVertical(dt, true);
+        }
+
+        // Drag
+        if (settings.airDragAccel > 0f)
+            bodyRb.AddForce(-bodyRb.linearVelocity * settings.airDragAccel, ForceMode.Acceleration);
+
+        // Final speed clamping per local axis
+        ClampVelocityLocal();
+    }
+
+    private void UpdateHandFlight(float dt)
+    {
         // Measure smoothed hand velocity in local space
         SampleHand(leftHand, ref _l, dt);
         SampleHand(rightHand, ref _r, dt);
@@ -105,14 +174,7 @@ public class WingFlapFlight : MonoBehaviour
 
         // 2) Glide vertical model (active in glide, only when above ground)
         if (canGlide)
-            ApplyGlideVertical(dt);
-
-        // Drag
-        if (settings.airDragAccel > 0f)
-            bodyRb.AddForce(-bodyRb.linearVelocity * settings.airDragAccel, ForceMode.Acceleration);
-
-        // Final speed clamping per local axis
-        ClampVelocityLocal();
+            ApplyGlideVertical(dt, false);
     }
 
     private float DownstrokeLift(in Vector3 localVel)
@@ -323,7 +385,7 @@ public class WingFlapFlight : MonoBehaviour
         return true;
     }
 
-    private void ApplyGlideVertical(float dt)
+    private void ApplyGlideVertical(float dt, bool buttonGlide)
     {
         Quaternion flatYaw = GetFlatViewRotation();
         Vector3 vLocal = Quaternion.Inverse(flatYaw) * bodyRb.linearVelocity;
@@ -355,7 +417,7 @@ public class WingFlapFlight : MonoBehaviour
         // Landing control: if hands are low, add extra sink speed for controlled landing
         float avgHandHeight = 0.5f * (_l.lastLocalPos.y + _r.lastLocalPos.y);
         float landingBoost = 0f;
-        if (avgHandHeight < settings.landingHandHeightThreshold)
+        if (!buttonGlide && avgHandHeight < settings.landingHandHeightThreshold)
         {
             // More negative = lower hands = more landing boost
             float landingFactor = Mathf.Clamp01((settings.landingHandHeightThreshold - avgHandHeight) / 0.3f);
